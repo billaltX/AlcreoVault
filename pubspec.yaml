@@ -1,0 +1,67 @@
+name: alcreovault
+description: "AlcreoVault — personal finance by Al Creoteco (Android · Web · Windows)"
+publish_to: 'none'
+version: 2.0.0+20
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  supabase_flutter: ^2.8.0
+  shared_preferences: ^2.3.2
+  crypto: ^3.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.2
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-400.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-600.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-700.ttf
+          weight: 700
+        - asset: assets/fonts/Cairo-800.ttf
+          weight: 800
+        - asset: assets/fonts/Cairo-900.ttf
+          weight: 900
+    - family: DMSans
+      fonts:
+        - asset: assets/fonts/DMSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/DMSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/DMSans-700.ttf
+          weight: 700
+        - asset: assets/fonts/DMSans-800.ttf
+          weight: 800
+        - asset: assets/fonts/DMSans-900.ttf
+          weight: 900
+
+flutter_launcher_icons:
+  image_path: assets/icon/icon.png
+  android: true
+  adaptive_icon_background: "#4F46E5"
+  adaptive_icon_foreground: assets/icon/icon_fg.png
+  min_sdk_android: 21
+  ios: false
+  web:
+    generate: true
+    image_path: assets/icon/icon.png
+    background_color: "#0F172A"
+    theme_color: "#4F46E5"
+  windows:
+    generate: true
+    image_path: assets/icon/icon.png
+    icon_size: 256

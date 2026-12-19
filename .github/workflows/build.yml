@@ -1,0 +1,78 @@
+name: Build AlcreoVault (Web · Android · Windows)
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Server keys (GitHub secrets)
+        run: echo '{"SUPABASE_URL":"${{ secrets.SUPABASE_URL }}","SUPABASE_ANON_KEY":"${{ secrets.SUPABASE_ANON_KEY }}"}' > env.json
+      - run: bash tool/setup.sh
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+      - run: flutter build web --release --dart-define-from-file=env.json --base-href "/${{ github.event.repository.name }}/"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: build/web }
+
+  deploy-web:
+    needs: web
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Fixed signing key (updates keep the app data)
+        run: mkdir -p ~/.android && cp keys/debug.keystore ~/.android/debug.keystore
+      - name: Server keys (GitHub secrets)
+        run: echo '{"SUPABASE_URL":"${{ secrets.SUPABASE_URL }}","SUPABASE_ANON_KEY":"${{ secrets.SUPABASE_ANON_KEY }}"}' > env.json
+      - run: bash tool/setup.sh
+      - run: flutter build apk --release --dart-define-from-file=env.json
+      - run: mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/AlcreoVault-${{ github.ref_name }}.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: AlcreoVault-android, path: build/app/outputs/flutter-apk/AlcreoVault-*.apk }
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with: { files: build/app/outputs/flutter-apk/AlcreoVault-*.apk }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Server keys (GitHub secrets)
+        shell: pwsh
+        run: Set-Content -Path env.json -Value '{"SUPABASE_URL":"${{ secrets.SUPABASE_URL }}","SUPABASE_ANON_KEY":"${{ secrets.SUPABASE_ANON_KEY }}"}'
+      - run: tool\setup.bat
+        shell: cmd
+      - run: flutter build windows --release --dart-define-from-file=env.json
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath AlcreoVault-windows.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: AlcreoVault-windows, path: AlcreoVault-windows.zip }
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with: { files: AlcreoVault-windows.zip }
